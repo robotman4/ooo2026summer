@@ -28,12 +28,12 @@ To change the key, update it in both places (they must match):
 1. Push this folder to a GitHub repo, connect it in Netlify (New site from Git),
    or run `netlify deploy --prod` from inside this folder with the Netlify CLI.
 2. In Netlify site settings → Environment variables, set:
-   - `PUZZLE_FLAG` = `FLAG{VACATION_MODE_ACTIVATED}`
-   - `NTFY_TOPIC` = `231e4ce7-6d95-08c1-cf37-a7946f0e59b5`
+   - `PUZZLE_FLAG` = your flag (max 64 bytes, never commit it)
+   - `NTFY_TOPIC` = a random topic, e.g. from `uuidgen` (never commit it)
 3. Enable Netlify Blobs — it's automatic on Netlify's platform, no extra setup needed
    as long as `@netlify/blobs` is installed (already in `package.json`).
 4. On your phone, install the ntfy app and subscribe to topic
-   `231e4ce7-6d95-08c1-cf37-a7946f0e59b5`. Anyone who knows that exact topic string
+   from `NTFY_TOPIC`. Anyone who knows that exact topic string
    could technically subscribe too — treat it as a shared secret, don't publish it
    anywhere public. If you want it locked down further, ntfy supports auth, but the
    public topic is fine for this use case.
