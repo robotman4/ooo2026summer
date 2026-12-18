@@ -4,8 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>404 - Currently Unavailable</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%2358a6ff' d='M20 20H40a10 10 0 1 1 20 0H80V40a10 10 0 1 1 0 20V80H60a10 10 0 1 0-20 0H20V60a10 10 0 1 0 0-20Z'/%3E%3C/svg%3E">
 <style>
-  :root { color-scheme: dark; }
+  :root {
+    color-scheme: dark;
+    /* not every piece is on the page */
+    --key-encoding: "hex";
+    --key-uses: "once";
+  }
   body {
     background: #0d1117;
     color: #c9d1d9;
@@ -14,18 +20,74 @@
     margin: 60px auto;
     padding: 0 20px;
     line-height: 1.6;
+    position: relative;
   }
+  main { position: relative; z-index: 1; }
+  ::selection { background: #58a6ff; color: #0d1117; }
   h1 { color: #58a6ff; font-size: 1.4em; }
+  h1::after {
+    content: "_";
+    animation: blink 1.1s steps(1) infinite;
+    color: #3fb950;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
   .prompt { color: #3fb950; }
+  .ghost { color: #0d1117; margin: 0; font-size: 0.8em; }
   .cipher {
+    position: relative;
     background: #161b22;
     border: 1px solid #30363d;
     border-radius: 6px;
-    padding: 16px;
+    padding: 16px 44px 16px 16px;
     word-break: break-all;
     margin: 16px 0;
     color: #f0883e;
   }
+  .cipher::before {
+    content: "\2295";
+    position: absolute;
+    left: 8px;
+    bottom: 2px;
+    font-size: 0.7em;
+    color: #30363d;
+  }
+  .hole {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 24px;
+    height: 24px;
+    transition: transform 0.6s cubic-bezier(.3, 1.6, .5, 1);
+  }
+  .hole path {
+    fill: none;
+    stroke: #30363d;
+    stroke-width: 4;
+    stroke-dasharray: 6 5;
+    animation: march 6s linear infinite;
+    transition: fill 0.4s, stroke 0.4s;
+  }
+  .hole:hover path { stroke: #58a6ff; }
+  @keyframes march { to { stroke-dashoffset: -110; } }
+  .hole.placed { transform: rotate(360deg) scale(1.15); }
+  .hole.placed path { fill: #3fb950; stroke: #3fb950; stroke-dasharray: none; animation: none; }
+
+  .drift {
+    position: fixed;
+    width: 60px;
+    height: 60px;
+    fill: none;
+    stroke: #58a6ff;
+    stroke-width: 2;
+    opacity: 0.05;
+    pointer-events: none;
+    animation: drift 40s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from { transform: translate(0, 0) rotate(0deg); }
+    to { transform: translate(30px, -40px) rotate(25deg); }
+  }
+
   input {
     background: #0d1117;
     border: 1px solid #30363d;
@@ -35,7 +97,9 @@
     width: 100%;
     box-sizing: border-box;
     border-radius: 6px;
+    transition: border-color 0.2s;
   }
+  input:focus { outline: none; border-color: #58a6ff; }
   button {
     margin-top: 10px;
     background: #238636;
@@ -47,6 +111,12 @@
     font-family: inherit;
   }
   button:hover { background: #2ea043; }
+  .shake { animation: shake 0.35s; }
+  @keyframes shake {
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-3px); }
+  }
   #result { margin-top: 14px; min-height: 20px; }
   .ok { color: #3fb950; }
   .bad { color: #f85149; }
@@ -60,6 +130,10 @@
   .badge-solved { background: #2ea04333; color: #3fb950; border: 1px solid #3fb950; }
   .badge-open { background: #f8514933; color: #f85149; border: 1px solid #f85149; }
   small { color: #6e7681; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -69,33 +143,68 @@
   the rest doesn't live here.
 -->
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="piece" viewBox="0 0 100 100">
+    <path d="M20 20H40a10 10 0 1 1 20 0H80V40a10 10 0 1 1 0 20V80H60a10 10 0 1 0-20 0H20V60a10 10 0 1 0 0-20Z"/>
+  </symbol>
+</svg>
+<svg class="drift" style="top:12%;left:4%" aria-hidden="true"><use href="#piece"/></svg>
+<svg class="drift" style="top:68%;right:6%;animation-delay:-12s;width:44px;height:44px" aria-hidden="true"><use href="#piece"/></svg>
+<svg class="drift" style="bottom:8%;left:12%;animation-delay:-25s;width:34px;height:34px" aria-hidden="true"><use href="#piece"/></svg>
+
+<main>
 <div id="status-badge">checking status...</div>
 
 <h1>&gt; access_denied</h1>
 <p><span class="prompt">$</span> this page is not what it looks like.</p>
 <p>Somewhere here are the clues. You have received instructions in an email. Find the <code>FLAG{...}</code>.</p>
 
-<div class="cipher" id="cipher">loading...</div>
+<div class="cipher">
+  <span id="cipher">loading...</span>
+  <svg class="hole" id="hole" viewBox="0 0 100 100">
+    <title>a letter is only half of what the postman delivers.</title>
+    <use href="#piece"/>
+  </svg>
+</div>
+<p class="ghost">the body is just the body. read the envelope.</p>
 
 <p><small>That's the payload. It's not plaintext.</small></p>
 
-<input id="answer" placeholder="FLAG{...}" autocomplete="off" spellcheck="false">
-<input id="solver" placeholder="your name (optional)" autocomplete="off" spellcheck="false" style="margin-top: 8px;">
+<input id="answer" placeholder="FLAG{...}" autocomplete="off" spellcheck="false" aria-label="answer">
+<input id="solver" placeholder="your name (optional)" autocomplete="off" spellcheck="false" aria-label="your name" style="margin-top: 8px;">
 <button onclick="submitAnswer()">submit</button>
-<div id="result"></div>
+<div id="result" role="status"></div>
 
 <p><small>One valid solve per day triggers a notification. After that, submissions still get checked but nothing fires.</small></p>
+</main>
 
 <script>
   console.log("%cyou're in the console. good start.", "color:#3fb950;font-family:monospace;");
   console.log(atob("Q2hlY2sgdGhlIHJlc3BvbnNlIGhlYWRlcnMuIGN1cmwgLUkgdGhpcyBwYWdlLg=="));
+
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Scramble-in: random base64 noise settles left to right into the real payload.
+  function reveal(el, text) {
+    if (reduceMotion) { el.textContent = text; return; }
+    const pool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    const start = performance.now(), dur = 900;
+    (function frame(now) {
+      const done = Math.floor(text.length * Math.min(1, (now - start) / dur));
+      let s = text.slice(0, done);
+      for (let i = done; i < text.length; i++) s += pool[Math.random() * 64 | 0];
+      el.textContent = s;
+      if (done < text.length) requestAnimationFrame(frame);
+    })(start);
+  }
 
   async function loadCipher() {
     const el = document.getElementById('cipher');
     try {
       const res = await fetch('/.netlify/functions/cipher');
       const data = await res.json();
-      el.textContent = data.cipher || 'error loading payload';
+      if (data.cipher) reveal(el, data.cipher);
+      else el.textContent = 'error loading payload';
     } catch (e) {
       el.textContent = 'error loading payload';
     }
@@ -118,8 +227,15 @@
     }
   }
 
+  function shake(el) {
+    el.classList.remove('shake');
+    void el.offsetWidth; // restart the animation
+    el.classList.add('shake');
+  }
+
   async function submitAnswer() {
-    const val = document.getElementById('answer').value;
+    const answer = document.getElementById('answer');
+    const val = answer.value;
     const solver = document.getElementById('solver').value;
     const result = document.getElementById('result');
     result.textContent = 'checking...';
@@ -131,6 +247,11 @@
         body: JSON.stringify({ answer: val, solver })
       });
       const data = await res.json();
+      if (data.correct) {
+        document.getElementById('hole').classList.add('placed');
+      } else {
+        shake(answer);
+      }
       if (data.correct && !data.alreadySolvedToday) {
         result.textContent = 'correct. you are the first today. notification sent.';
         result.className = 'ok';
@@ -147,6 +268,8 @@
       result.className = 'bad';
     }
   }
+
+  document.getElementById('answer').addEventListener('keydown', e => { if (e.key === 'Enter') submitAnswer(); });
 
   loadCipher();
   loadStatus();

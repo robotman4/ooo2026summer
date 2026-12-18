@@ -35,7 +35,11 @@ notifies the owner (once/day) via ntfy.
   `functions` setting) — files at repo root are silently not deployed (404).
 - The XOR key lives in two places that must match: `netlify.toml`
   (`X-Puzzle-Key` header) and `netlify/functions/cipher.js` (`key` constant).
-  When rotating the key, update both.
+  When rotating the key, update both. The key is random bytes as hex
+  (`openssl rand -hex 64`) and must be at least as long as `PUZZLE_FLAG`
+  (cipher.js returns 500 otherwise). Never reuse a repeating or readable key:
+  that lets solvers recover it from the ciphertext alone (known-plaintext on
+  `FLAG{` plus guessing leetspeak) without ever finding the header.
 - `PUZZLE_FLAG` and `NTFY_TOPIC` are Netlify env vars (site settings, not
   committed anywhere) — check `netlify env:list` if the puzzle seems
   unconfigured (500s from `verify`/`cipher`).

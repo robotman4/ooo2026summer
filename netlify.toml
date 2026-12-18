@@ -5,9 +5,9 @@
 [[headers]]
   for = "/"
   [headers.values]
-    X-Puzzle-Key = "1amth3key-y0u-luckyb4st4rd"
+    X-Puzzle-Key = "f63250d0cb5fe566e8d25cb7cd57907427fdf9328df31dd59b4927a4e5c295f217fb40311600ab6782a8d8cc23b0d4303ecd86ca979cbd3902b0272fda2dd54e"
 
 [[headers]]
   for = "/index.html"
   [headers.values]
-    X-Puzzle-Key = "1amth3key-y0u-luckyb4st4rd"
+    X-Puzzle-Key = "f63250d0cb5fe566e8d25cb7cd57907427fdf9328df31dd59b4927a4e5c295f217fb40311600ab6782a8d8cc23b0d4303ecd86ca979cbd3902b0272fda2dd54e"
